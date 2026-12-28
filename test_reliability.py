@@ -1,3 +1,4 @@
+from contextlib import closing
 import sqlite3
 import tempfile
 import threading
@@ -86,12 +87,12 @@ class ReliabilityTests(unittest.TestCase):
     def test_two_concurrent_connections_only_write_once(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "bookings.sqlite"
-            with sqlite3.connect(db) as conn:
+            with closing(sqlite3.connect(db)) as conn, conn:
                 initialize(conn)
             gate = threading.Barrier(2)
             out = []
             def deliver():
-                with sqlite3.connect(db) as conn:
+                with closing(sqlite3.connect(db)) as conn, conn:
                     gate.wait()
                     out.append(book(conn, self.actor, "req-1", self.valid).status)
             threads = [threading.Thread(target=deliver) for _ in range(2)]
@@ -99,7 +100,7 @@ class ReliabilityTests(unittest.TestCase):
             for thread in threads: thread.join(timeout=10)
             self.assertFalse(any(t.is_alive() for t in threads))
             self.assertCountEqual(out, ["committed", "replayed"])
-            with sqlite3.connect(db) as conn:
+            with closing(sqlite3.connect(db)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0], 1)
 
 

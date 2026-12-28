@@ -1,4 +1,5 @@
 """A deterministic boundary for untrusted agent-generated booking proposals."""
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
@@ -72,7 +73,7 @@ def book(conn: sqlite3.Connection, actor: Actor, request_id: str, proposal: obje
 
 
 def main() -> None:
-    with sqlite3.connect(":memory:") as conn:
+    with closing(sqlite3.connect(":memory:")) as conn, conn:
         initialize(conn)
         actor = Actor("synthetic-user", "demo-tenant", frozenset({"booking:create"}))
         valid = {"starts_at": "2027-01-02T15:00:00-03:00"}
