@@ -1,5 +1,9 @@
 # Agent Reliability Lab
 
+[![Lab tests](https://github.com/doggydogg213/agent-reliability-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/doggydogg213/agent-reliability-lab/actions/workflows/ci.yml)
+
+**Reproducible CI:** Linux and Windows, Python 3.11 and 3.12; the [first verified run](https://github.com/doggydogg213/agent-reliability-lab/actions/runs/52361617243) passed all four jobs with the 13-test suite and synthetic demo. These are deterministic software tests, not LLM evals.
+
 **The model proposes. Deterministic code decides.**
 
 An AI-assisted, reproducible engineering demonstration for a synthetic booking workflow. It illustrates a boundary between **untrusted model output** and **authorized side effects**, without API keys, external services, private product code, or fabricated production metrics.
